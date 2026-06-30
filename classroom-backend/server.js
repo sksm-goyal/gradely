@@ -1,0 +1,42 @@
+import express from 'express'
+import mongoose from 'mongoose'
+import cors from 'cors'
+import dotenv from "dotenv"
+
+import facultyRouter from './routes/facultyRoute.js'
+import studenRouter from './routes/studentRoute.js'
+import taRouter from './routes/taRoute.js'
+import courseRouter from './routes/courseRoute.js'
+import assignmentRouter from './routes/assignmentRoute.js'
+import submissionRouter from './routes/submissionRoute.js'
+
+import dns from 'dns'; 
+// Change DNS
+dns.setServers(["1.1.1.1", "8.8.8.8"]);
+
+
+const app = express()
+app.use(cors())
+app.use(express.json())
+
+dotenv.config()
+
+mongoose.connect(process.env.CLASSROOM_DB_URI)
+
+app.get("/health", (req, res) => {
+    res.set("Cache-Control", "no-store")
+    res.status(200).json({ status: "ok" })
+})
+
+// Routes
+app.use("/faculty", facultyRouter)
+app.use("/student", studenRouter)
+app.use("/ta", taRouter)
+app.use("/course", courseRouter)
+app.use("/assignment", assignmentRouter)
+app.use("/submission", submissionRouter)
+
+
+app.listen(5000, () => {
+    console.log("Server is running")
+})
